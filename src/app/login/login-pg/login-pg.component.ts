@@ -121,11 +121,12 @@ get f() { return this.loginpagecomponentForm.controls; }
       sessionStorage.setItem('userName',res.obj.userName);
       sessionStorage.setItem('orgName',res.obj.orgName);
       sessionStorage.setItem('role',res.obj.role);
+      alert(res.obj.role)
       if (res.obj.role=='ITADMIN'){
         this.router.navigate(['./admin/itreportsModule/ceoreports']);
         
       }
-
+       
       if (res.obj.role=='common'){
         alert
         ('----WELCOME TO ADMIN PAGE----')
@@ -173,6 +174,22 @@ get f() { return this.loginpagecomponentForm.controls; }
 
        if (res.obj.role=='Conversion'){
               this.router.navigate(['./admin/itreportsModule/pdftoimg']);
+              }
+
+        if (res.obj.role=='BAJAJCEO'){
+              this.router.navigate(['./admin/bajajIssueModule/ceobajaj']);
+              }
+
+        if (res.obj.role=='BAJAJCEOVIEW'){
+              this.router.navigate(['./admin/bajajIssueModule/ceoreportview']);
+              }
+
+        if (res.obj.role=='CHASSIS'){
+              this.router.navigate(['./admin/commonpageModule/chassisno']);
+            }
+
+        if (res.obj.role=='ITUSER'){
+                this.router.navigate(['./admin/commonpageModule/ITteamrecord']);
               }
       
     }})

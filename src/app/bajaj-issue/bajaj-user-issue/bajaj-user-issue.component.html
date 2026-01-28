@@ -48,11 +48,18 @@
                     <input type="text" style="height: 0.7cm;" id="userName" formControlName="userName">
                 </div>
 
-                <div>
+                <!-- <div>
                     <label>Email ID</label>
                     <input type="email" style="height: 0.7cm;" id="userEmail" placeholder="@saiservice.com"
                         formControlName="userEmail" #emailInput (change)="validateEmails(emailInput.value)">
                         <small *ngIf="emailError" style="color: red;">{{ emailError }}</small>
+                </div> -->
+
+                <div>
+                    <label>Email ID</label>
+                    <input type="text" style="height: 0.7cm;" id="userEmail" placeholder="Enter emails separated by , or ;"
+                     formControlName="userEmail" #emailInput (change)="validateEmails(emailInput.value)">
+                     <small *ngIf="emailError" style="color: red;">{{ emailError }}</small>
                 </div>
 
                 <div>
@@ -160,7 +167,7 @@
             <div class="form-group inline">
                 <div>
                     <label for="city">City</label>
-                    <input type="text" id="city" value="Mumbai" style="height: 0.8cm;" readonly>
+                    <input type="text" id="city" formControlName="attribute5" style="height: 0.8cm;" readonly>
                 </div>
 
                 <div>

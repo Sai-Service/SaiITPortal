@@ -51,8 +51,9 @@ export class NetworkService {
       return this.http.get(this.ServerUrl + `/nhReports/nhReportPathDetails?city=${city}&reportType=${reportType}&month=${month}&year=${year}`)
     }
 
-    openDocumentFn(path:string) {
-      const REQUEST_URI = this.ServerUrl + `/nhReports/downNhPortalReport/${path}`;
+    openDocumentFn(id:string) {
+      // const REQUEST_URI = this.ServerUrl + `/nhReports/downNhPortalReport/${path}`;
+      const REQUEST_URI = this.ServerUrl + `/nhReports/downNhPortalReport/${id}`;
       return this.http.get(REQUEST_URI, {
         responseType: 'arraybuffer',
         headers: this.headers,
@@ -77,5 +78,12 @@ export class NetworkService {
         headers: this.headers
       });
     }
+
+    // In network.service.ts
+nhReportByOuAndLocation(ouId: number, month: string, location: string) {
+  const url = this.ServerUrl + `/nhReports/NhReport?ouId=${ouId}&month=${month}&location=${location}`;
+  return this.http.get(url, { responseType: 'blob' }); // assuming it's a downloadable file
+}
+
 
 }

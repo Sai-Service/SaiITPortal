@@ -186,6 +186,7 @@ UserissueLinesGroup() {
     alert(sessionStorage.getItem('orgId'))
     this.bajajuserissuesForm.patchValue({attribute5:sessionStorage.getItem('orgId')});
     this.bajajuserissuesForm.patchValue({ouId:sessionStorage.getItem('orgId')});
+    this.bajajuserissuesForm.patchValue({attribute5:sessionStorage.getItem('orgName')});
     this.bajajuserissuesForm.patchValue({createdBy:sessionStorage.getItem('userName')});
     this.bajajuserissuesForm.patchValue({assignTo:'SUPPORT'});
     
@@ -507,25 +508,50 @@ UserissueLinesGroup() {
   }
 
 
+  // validateEmails(value: string) {
+  //   const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/; // Email regex
+  //   if (!value) {
+  //     this.emailError = 'Email field is required.';
+  //     return;
+  //   }
+  
+  //   // Split input by ',' or ';' and trim spaces
+  //   const emailArray = value.split(/[;,]+/).map(email => email.trim());
+  
+  //   // Validate each email
+  //   const invalidEmails = emailArray.filter(email => !emailPattern.test(email));
+  
+  //   if (invalidEmails.length > 0) {
+  //     this.emailError = `Invalid email(s): ${invalidEmails.join(', ')}`;
+  //   } else {
+  //     this.emailError = ''; // No errors
+  //   }
+  // }
+
   validateEmails(value: string) {
-    const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/; // Email regex
-    if (!value) {
-      this.emailError = 'Email field is required.';
-      return;
-    }
-  
-    // Split input by ',' or ';' and trim spaces
-    const emailArray = value.split(/[;,]+/).map(email => email.trim());
-  
-    // Validate each email
-    const invalidEmails = emailArray.filter(email => !emailPattern.test(email));
-  
-    if (invalidEmails.length > 0) {
-      this.emailError = `Invalid email(s): ${invalidEmails.join(', ')}`;
-    } else {
-      this.emailError = ''; // No errors
-    }
+  const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+  if (!value) {
+    this.emailError = 'Email field is required.';
+    this.bajajuserissuesForm.patchValue({ userEmail: [] }); // empty array
+    return;
   }
+
+  // Split input by ',' or ';' and trim spaces
+  const emailArray = value.split(/[;,]+/).map(email => email.trim()).filter(e => e);
+
+  // Validate each email
+  const invalidEmails = emailArray.filter(email => !emailPattern.test(email));
+
+  if (invalidEmails.length > 0) {
+    this.emailError = `Invalid email(s): ${invalidEmails.join(', ')}`;
+    this.bajajuserissuesForm.patchValue({ userEmail: [] }); // clear if invalid
+  } else {
+    this.emailError = ''; // No errors
+    this.bajajuserissuesForm.patchValue({ userEmail: emailArray }); // store as array
+  }
+}
+
 
 
   validation() {
@@ -604,15 +630,14 @@ onFileSelected(event: any) {
       alert("No issue selected to close.");
       return;
     }
-  
-    // Mark status as CLOSED
+    
     this.bajajuserissuesForm.patchValue({ status: 'CLOSED' });
   
     const formValue = this.transData(this.bajajuserissuesForm.getRawValue());
   
     let formData = new FormData();
     formData.append('objhdMst', JSON.stringify(formValue));
-    formData.append('file', ''); // No file needed to close
+    formData.append('file', ''); 
   
     this.service.updateUserIssueLinefn(formData, issueNo).subscribe((res: any) => {
       if (res.code === 200) {

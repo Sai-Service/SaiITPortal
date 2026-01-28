@@ -28,8 +28,11 @@ const routes: Routes = [
       {
         path: 'accountsModule',
         loadChildren: () => import('../accounts/accounts.module').then(mod => mod.AccountsModule)
+      },
+  {
+        path: 'itLog',
+        loadChildren: () => import('../it-issue-log/it-issue-log.module').then(mod => mod.ItIssueLogModule)
       }
-
     ]
   }
 ];

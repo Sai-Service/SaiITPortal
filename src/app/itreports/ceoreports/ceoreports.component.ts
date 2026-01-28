@@ -27,8 +27,8 @@ interface UserData {
   userName: string;
   orgId: number;
   orgName: string;
-  role:string;
-  
+  role: string;
+
 }
 
 @Component({
@@ -37,7 +37,7 @@ interface UserData {
   styleUrl: './ceoreports.component.css'
 })
 export class CeoreportsComponent implements OnInit {
-    
+
   username: string = '';
   orgId: string = '';
   orgName: string = '';
@@ -57,7 +57,7 @@ export class CeoreportsComponent implements OnInit {
     orgId: '',
     orgName: ''
   };
-  
+
   file: File | null = null;
 
   // constructor(private http: HttpClient) {}
@@ -94,12 +94,12 @@ export class CeoreportsComponent implements OnInit {
   }
 
   headers: HttpHeaders;
-  ServerUrl : string;
-  constructor(private httpclient: HttpClient,private http: HttpClient) {
+  ServerUrl: string;
+  constructor(private httpclient: HttpClient, private http: HttpClient) {
     this.headers = new HttpHeaders();
     // this.headers = this.headers.set('Content-Type', 'application/json; charset=utf-8');
     this.ServerUrl = AppConst.ServerUrl;
-   }
+  }
 
   // onSubmit(): void {
   //   console.log("username->"+this.username)
@@ -108,13 +108,13 @@ export class CeoreportsComponent implements OnInit {
   //     console.log("orgname -->"+this.role)
   //     return;
   //   }
-  
+
   //   const formData = new FormData();
   //   Object.entries(this.formData).forEach(([key, value]) => {
   //     formData.append(key, value?.toString() || '');
   //   });
   //   formData.append('excelFile', this.file);
-  
+
   //   this.http.post(this.ServerUrl+`/portalReports/uploadPortalReports`, formData, { observe: 'response' })
   //     .subscribe(
   //       (response) => {
@@ -140,27 +140,27 @@ export class CeoreportsComponent implements OnInit {
 
   onSubmit(): void {
     console.log("username -> " + this.username);
-  
+
     if (!this.file) {
       alert('Please select a file to upload');
       console.log("role -> " + this.role);
       return;
     }
-  
+
     const allowedExtensions = ['xls', 'xlsx'];
     const fileExtension = this.file.name.split('.').pop()?.toLowerCase();
-  
+
     if (!fileExtension || !allowedExtensions.includes(fileExtension)) {
       alert('Invalid file type. Please upload an Excel file (.xls or .xlsx)');
       return;
     }
-  
+
     const formData = new FormData();
     Object.entries(this.formData).forEach(([key, value]) => {
       formData.append(key, value?.toString() || '');
     });
     formData.append('excelFile', this.file);
-  
+
     this.http.post(this.ServerUrl + '/portalReports/uploadPortalReports', formData, { observe: 'response' })
       .subscribe(
         (response) => {
@@ -183,8 +183,8 @@ export class CeoreportsComponent implements OnInit {
         }
       );
   }
-  
-  
+
+
   resetForm(): void {
     this.formData = {
       reportType: '',
@@ -193,14 +193,14 @@ export class CeoreportsComponent implements OnInit {
       weekNo: 0,
       year: new Date().getFullYear(),
       department: '',
-      ouId: this.orgId, 
+      ouId: this.orgId,
       createdBy: this.username,
       updatedBy: this.username,
       orgId: this.orgId,
       orgName: this.orgName
     };
     this.file = null;
-  
+
     const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
     if (fileInput) {
       fileInput.value = '';
@@ -213,8 +213,8 @@ export class CeoreportsComponent implements OnInit {
     } else if (this.formData.reportType === 'Receivables') {
       this.formData.department = 'Receivables';
     } else {
-      this.formData.department = ''; 
+      this.formData.department = '';
     }
   }
-  
+
 }

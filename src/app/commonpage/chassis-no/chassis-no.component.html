@@ -1,0 +1,47 @@
+<html>
+  <header class="header">
+    <div class="header-content">
+      <img src="assets/images/Sai Logo.jpg" alt="Sai Service" class="logo">
+      <marquee class="title">WELCOME TO SAI SERVICE</marquee>
+      <div class="logout">
+        <a href="http://saiitportal.com/#/login/login"><b>LOGOUT</b></a>
+      </div>
+    </div>
+  </header>
+
+  <body>
+    <div class="container main-container">
+      <h2 class="page-title">🔍 Search Vehicle by Chassis No</h2>
+
+      <div class="search-box">
+        <input [(ngModel)]="chassisNo" placeholder="Enter Chassis No" class="form-control search-input">
+        <button (click)="searchByChassisNo()" class="btn btn-gradient">Search</button>
+      </div>
+
+      <div *ngIf="vehicleData" class="table-container">
+        <h4 class="result-title">Chassis No: <span>{{ vehicleData.chasisNo }}</span></h4>
+        <table class="custom-table">
+          <thead>
+            <tr>
+              <th>File No</th>
+              <th>File Name</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngIf="vehicleData.vehImg1">
+              <td>1</td>
+              <td>{{ vehicleData.vehImg1 }}</td>
+              <td><button (click)="downloadFirstImage()" class="btn btn-success">Download_Front_View</button></td>
+            </tr>
+            <tr *ngIf="vehicleData.vehImg2">
+              <td>2</td>
+              <td>{{ vehicleData.vehImg2 }}</td>
+              <td><button (click)="downloadSecondImage()" class="btn btn-success">Download_VinNo</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>

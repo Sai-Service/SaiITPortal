@@ -343,6 +343,7 @@ UserissueLinesGroup() {
     if (this.checkValidation === true) {
     this.userissueslogForm.patchValue({lastUpdatedBy:'U'});
     console.log(formValue);
+    this.isButtonDisabled = true;  //for after click on submit button disable
     let formData = new FormData();
     formData.append('file', this.fileInput.nativeElement.files[0]); 
     formData.append('objhdMst',JSON.stringify(formValue));
@@ -384,7 +385,7 @@ UserissueLinesGroup() {
     }
   }
 
-  search(){
+search(){
   var  issueNo = this.userissueslogForm.get('issueNo')?.value;
   var  srclocationId = this.userissueslogForm.get('srclocationId')?.value;
   var  srcdeptId = this.userissueslogForm.get('srcdeptId')?.value;
@@ -399,6 +400,14 @@ UserissueLinesGroup() {
     (res: any) => {
       if (res.code==200){
         alert(res.message)
+
+      // if(srclocationId !== null){
+      //   this.userissuefromsearch= res.obj
+      // }
+      // else{
+      //   this.userissuefromsearch= res.obj;
+      // }
+
       this.userissuefromsearch= res.obj;
       this.userissueslogForm.get('locationId')?.disable();
       this.userissueslogForm.get('priority')?.disable();

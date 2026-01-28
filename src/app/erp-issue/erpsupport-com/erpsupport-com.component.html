@@ -60,9 +60,7 @@
             <input type="text" id="issueNo" style="height: 1cm;" formControlName="issueNo">
            </div>
 
-           <button type="submit" id="register" (click)="search()">Search</button>
-
-        
+           <button type="submit" id="register" (click)="search()">Search</button>       
 
            <button type="button" [routerLink]="['/admin/erpIssueModule/erpsupportreport']">Reports</button>
 
@@ -133,7 +131,7 @@
                     <div class="modal-content">
                         <div class="modal-header">
                              <h5 class="modal-title" id="exampleModalLabel">Issue Details</h5>
-                             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                             <button type="button" class="close" data-dismiss="modal" aria-label="Close" (click)="refreshForm1()">
                              <span aria-hidden="true">&times;</span>
                              </button>
                         </div>
@@ -265,15 +263,15 @@
                                     </div>
                                 </div>
                                 <div style="margin-left: 560px;">
-                                    <button type="button" data-dismiss="modal" aria-label="Close" style="float: left;">Exit</button>
+                                    <button type="button" data-dismiss="modal" aria-label="Close" style="float: left;" (click)="refreshForm1()">Exit</button>
                                 </div>
                                </div>
 
 
 
                      </div>
-                 </div>
-             </div>
+           </div>
+</div>
 
 
 </form>

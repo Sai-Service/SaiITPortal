@@ -197,6 +197,10 @@ nhloguploadfrm(nhloguploadForm: any) {
   //   },
   // });
 
+  //  var location = this.nhloguploadForm.get("locationId")?.value;
+  //  var location = this.nhloguploadForm.get("locationId")?.value;
+
+
   this.service.uploadFile(formData).subscribe({
     next: (response) => {
       console.log('File uploaded successfully:', response);
@@ -206,7 +210,7 @@ nhloguploadfrm(nhloguploadForm: any) {
       console.error('Error uploading file:', error);
   
       if (error.status === 400) {
-        alert('Files can only be uploaded for days 1 to 7 of the month.');
+        alert('Report Already Uploaded');
       } else {
         alert('Error uploading file. Please try again later.');
       }

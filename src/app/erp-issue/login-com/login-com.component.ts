@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms'; 
 import { ErpIssueService } from '../erp-issue.service';
 import { NgModule } from '@angular/core';
+import { log } from 'node:console';
 
 export interface CmnLogin{
   userName:string
@@ -42,11 +43,14 @@ export class LoginComComponent {
 this.ErpIssueService.login(this.userName, this.password).subscribe((res: any) => {
       console.log('Res', res);
       if (res.code === 200 ) {
+        debugger;
         sessionStorage.setItem('orgId', res.obj.orgId);
         sessionStorage.setItem('userName', res.obj.userName);
         sessionStorage.setItem('orgName', res.obj.orgName);
         sessionStorage.setItem('role', res.obj.role);
-        
+        sessionStorage.setItem('empName',  res.obj.empName);
+        console.log(res.obj)
+        alert(res.obj.empName+'---It L')
         // alert(res.obj.userName)
         // this.router.navigate(['./admin/erpIssueModule/userIssueLog']);
         if (res.obj.role=='User'){
@@ -58,6 +62,11 @@ this.ErpIssueService.login(this.userName, this.password).subscribe((res: any) =>
             ('----WELCOME TO ADMIN PAGE----')
             this.router.navigate(['./admin/erpIssueModule/erpsupport']);
           }
+          if (res.obj.role=='ITISSUEUSER'){
+          alert
+        ('----WELCOME TO ADMIN PAGE----')
+          this.router.navigate(['./admin/itLog/teaLog']);
+       }
       }
       else{
         alert(res.message)

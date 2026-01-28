@@ -15,6 +15,7 @@ export class PdftoimgComponent {
   isLoading = false;
   downloadUrl: string = '';
   createdBy: string = 'SAGAR'; 
+  password:String;
 
   selectedTab: string = 'imgtopdf';
   modalType: string | null = null;
@@ -22,12 +23,16 @@ export class PdftoimgComponent {
 
   compressedDocId: number | null = null;
   compressedDocName: string | null = null;
+  isPasswordProtected:boolean=false;
 
   mergedFileName: string = '';
   selectedFilesForMerge: File[] = [];
   statusMsg: string = '';
   statusClass: string = '';
   userName: string | null = '';
+  selectedVideoFile: File | null = null;
+  videoResponse: any;
+  isButtonDisabled = false;
 
   constructor(private http: HttpClient) {
     this.ServerUrl=AppConst.ServerUrl;
@@ -211,10 +216,8 @@ pdfToExcel() {
     alert('Please select a PDF file first!');
     return;
   }
-
   const formData = new FormData();
   formData.append('file', this.selectedFile);
-
   var createdBy=sessionStorage.getItem('userName');
   const uploadUrl = this.ServerUrl +`/DocCompress/convert?type=excel&createdBy=${createdBy}`;
 
@@ -267,41 +270,98 @@ closeModal() {
   this.modalType = null;
   this.uploadResponse = null;
   this.selectedFile = null;
+  // window.location.reload();
 }
 
+
+// uploadForCompression() {
+//   if (!this.selectedFile) {
+//     alert('Please select a file first!');
+//     return;
+//   }
+
+//   const formData = new FormData();
+//   formData.append('file', this.selectedFile);
+
+//   var createdBy=sessionStorage.getItem('userName');
+//   const uploadUrl = this.ServerUrl + `/DocCompress/upload?createdBy=${createdBy}`;
+
+//   this.isLoading = true;
+//   this.http.post<any>(uploadUrl, formData).subscribe({
+//     next: (response) => {
+//       this.uploadResponse = response;
+//       if (response.code === 200 && response.obj?.docId) {
+//         this.compressedDocId = response.obj.docId;
+//         this.compressedDocName = response.obj.docName;
+//         this.downloadUrl = `${this.ServerUrl}/DocCompress/download/${this.compressedDocId}`;
+//         alert('File compressed and uploaded successfully!');
+//       } else {
+//         alert('Compression failed. Missing docId.');
+//       }
+//       this.isLoading = false;
+//     },
+//     error: (err) => {
+//       alert('Upload failed: ' + err.message);
+//       this.isLoading = false;
+//     }
+//   });
+// }
 
 uploadForCompression() {
-  if (!this.selectedFile) {
-    alert('Please select a file first!');
-    return;
-  }
+ if (!this.selectedFile) {
+ alert('Please select a file first!')  ;
+ return;
+ }
 
-  const formData = new FormData();
-  formData.append('file', this.selectedFile);
+ const formData = new FormData();
+ formData.append('file', this.selectedFile);
 
-  var createdBy=sessionStorage.getItem('userName');
-  const uploadUrl = this.ServerUrl + `/DocCompress/upload?createdBy=${createdBy}`;
+ const createdBy = sessionStorage.getItem('userName')  ;
+ const uploadUrl = this.ServerUrl + `/DocCompress/upload?createdBy=${createdBy}&pdfPassword=${this.password}`;
 
-  this.isLoading = true;
-  this.http.post<any>(uploadUrl, formData).subscribe({
-    next: (response) => {
-      this.uploadResponse = response;
-      if (response.code === 200 && response.obj?.docId) {
-        this.compressedDocId = response.obj.docId;
-        this.compressedDocName = response.obj.docName;
-        this.downloadUrl = `${this.ServerUrl}/DocCompress/download/${this.compressedDocId}`;
-        alert('File compressed and uploaded successfully!');
-      } else {
-        alert('Compression failed. Missing docId.');
-      }
-      this.isLoading = false;
-    },
-    error: (err) => {
-      alert('Upload failed: ' + err.message);
-      this.isLoading = false;
-    }
-  });
+ this.isLoading = true;
+
+ this.http.post<any>(uploadUrl, formData).subscribe({
+ next: (response) => {
+ this.uploadResponse = response;
+
+ if (response.code === 200 && response.obj?.docId) {
+ this.compressedDocId = response.obj.docId;
+ this.compressedDocName = response.obj.docName;
+ this.downloadUrl = `${this.ServerUrl}/DocCompress/download/${this.compressedDocId}`;
+//  window.open(open, '_blank' ) ;
+ alert('File compressed and uploaded successfully!')  ;
+ } else if (response.code === 500) {
+ alert('Server returned 500: ' + response.message);
+ this.isPasswordProtected = true;
+ } else {
+ alert('Compression failed. Missing docId.')  ;
+ }
+
+ this.isLoading = false;
+ },
+
+ error: (err) => {
+ this.isLoading = false;
+
+ try {
+ const errorBody = err.error;
+
+ // Backend returned JSON even with 500 HTTP status
+ if (errorBody?.code === 500 && errorBody.message?.includes('Incorrect password' ) ) {
+ alert('ENTER PASSWORD...' ) ;
+ this.isPasswordProtected = true;
+ } else {
+ alert('Unexpected error: ' + errorBody?.message || err.message);
+ }
+ } catch (e) {
+ alert('Upload failed: ' + err.message);
+ }
+ }
+ });
 }
+
+
 
 onFilesSelectedForMerge(event: any): void {
   const newFiles: File[] = Array.from(event.target.files);
@@ -375,5 +435,47 @@ mergePDFs(): void {
     }
   });
 }
+
+
+onVideoSelected(event: any): void {
+  const file = event.target.files[0];
+  if (file) {
+    this.selectedVideoFile = file;
+  }
+}
+
+compressVideo(): void {
+  if (!this.selectedVideoFile) {
+    alert('Please select a video file first!');
+    return;
+  }
+
+  const formData = new FormData();
+  //  this.isButtonDisabled = true;
+  formData.append('file', this.selectedVideoFile);
+  const createdBy = sessionStorage.getItem('userName') || 'anonymous';
+  const uploadUrl = this.ServerUrl + `/DocCompress/compressvideo?createdBy=${createdBy}`;
+
+  this.http.post(uploadUrl, formData, {
+    reportProgress: true,
+    observe: 'events'
+  }).subscribe(event => {
+    if (event.type === HttpEventType.UploadProgress && event.total) {
+      
+    } else if (event.type === HttpEventType.Response) {
+      this.videoResponse = event.body;
+      alert('Video compressed successfully!');
+      // this.videoResponse=true;
+    }
+  }, error => {
+    alert('Video upload failed: ' + error.message);
+  });
+}
+
+downloadCompressedVideo(docName: string): void {
+  const downloadUrl = this.ServerUrl + `/DocCompress/downloadvideo?filename=${docName}`;
+  window.open(downloadUrl, '_blank');
+}
+
 
 }

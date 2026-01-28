@@ -90,7 +90,7 @@ export class NhlogdownloadComponent {
   orgId: any;
   nhteamreportsearch:any;
   
-  
+    activeTab: string = 'form1';
   
     constructor(private fb: FormBuilder, private router: Router, private service: NetworkService,private cdRef: ChangeDetectorRef) {
       this.headers = new HttpHeaders();
@@ -172,7 +172,6 @@ export class NhlogdownloadComponent {
 
   search() {
     const city = (document.getElementById('city') as HTMLSelectElement).value;
-    alert("city-"+city);
     const year = (document.getElementById('year') as HTMLSelectElement).value;
     const logType = (document.getElementById('logType') as HTMLSelectElement).value;
     const month = (document.getElementById('month') as HTMLSelectElement).value;
@@ -198,7 +197,7 @@ export class NhlogdownloadComponent {
               console.error('Expected res.obj to be a non-empty array.');
             }
           } else {
-            // Handle the case when the response code is not 200
+
           }
         },
         (error: any) => {
@@ -218,9 +217,9 @@ export class NhlogdownloadComponent {
   }
   
 
-openDocument(reportName: string) {
-  var path = this.extractFileName(reportName);
-  this.service.openDocumentFn(path)
+openDocument(id: string) {
+  var path = this.extractFileName(id);
+  this.service.openDocumentFn(id)
     .subscribe((data: BlobPart) => {
       var blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 
@@ -228,7 +227,13 @@ openDocument(reportName: string) {
 
       var a = document.createElement('a');
       a.href = url;
-      a.download = reportName;  // You can specify a custom name or extract from the path
+      // var city=this.nhlogdownloadForm.get('city')?.value;
+      var city = (document.getElementById('city') as HTMLSelectElement).value;
+      var year = (document.getElementById('year') as HTMLSelectElement).value;
+      var logType = (document.getElementById('logType') as HTMLSelectElement).value;
+      var month = (document.getElementById('month') as HTMLSelectElement).value;
+  
+      a.download = city+'_'+year+'_'+month+'_'+logType;  // You can specify a custom name or extract from the path
       document.body.appendChild(a); // Append anchor to the DOM to trigger download
       a.click();  // Programmatically click the anchor to trigger download
 
@@ -243,6 +248,54 @@ openDocument(reportName: string) {
 
 refreshForm() {
   location.reload();
+}
+
+downloadReportByOuAndLocation() {
+  const ouId = this.nhlogdownloadForm.get('ouId')?.value;
+  // const ouId = Number(sessionStorage.getItem('ouId'));
+  const location = this.nhlogdownloadForm.get('locationId')?.value; // Make sure this is the full name like "201-LOWER PAREL"
+  const month = this.nhlogdownloadForm.get('month')?.value;
+
+  if (!ouId || !location || !month) {
+    alert('Please select OU ID, Location, and Month.');
+    return;
+  }
+
+  this.service.nhReportByOuAndLocation(ouId, month, location)
+    .subscribe((data: BlobPart) => {
+      const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Report_${ouId}_${location}_${month}.xlsx`;
+      document.body.appendChild(a);
+      a.click();
+
+      URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    }, error => {
+      console.error('Download failed:', error);
+      alert('Failed to download the report.');
+    });
+}
+
+onCityChange(event: any) {
+  const selectedCity = event.target.value;
+
+  const selectedCityObj = this.cityList.find((city: any) => city.ouCity === selectedCity);
+
+  if (selectedCityObj) {
+    this.nhlogdownloadForm.patchValue({
+      ouId: selectedCityObj.ouId
+    });
+
+    console.log("Selected City:", selectedCityObj.ouCity);
+    console.log("Resolved ouId:", selectedCityObj.ouId);
+  } else {
+    console.warn("City not found in cityList");
+    this.nhlogdownloadForm.patchValue({ ouId: null });
+  }
 }
 
 

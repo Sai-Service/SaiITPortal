@@ -21,8 +21,15 @@
      <div style="font-size: 13px; color: #666;">Convert from Image to PDF </div>
    </div>
 
+    <div (click)="openModal('pdfToImg')" 
+     style="background-color: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; width: 240px; margin: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; cursor: pointer;">
+     <div style="color: #9b59b6; font-size: 20px; margin-bottom: 8px;">📽️</div>
+     <div style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">PDF To JPG</div>
+     <div style="font-size: 13px; color: #666;">Convert PDF to JPG </div>
+  </div>
+
   <!-- <button class="tab-btn" (click)="openModal('pdfToWord')">PDF to Word</button> -->
-   <div (click)="openModal('pdfToWord')"
+   <div hidden (click)="openModal('pdfToWord')"
      style="background-color: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; width: 240px; margin: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; cursor: pointer;">
      <div style="color: #2ecc71; font-size: 20px; margin-bottom: 8px;">📄</div>
      <div style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">PDF To Word</div>
@@ -30,7 +37,7 @@
    </div>
 
   <!-- <button class="tab-btn" (click)="openModal('pdfToPpt')">PDF to PPT</button> -->
-  <div (click)="openModal('pdfToPpt')" 
+  <div (click)="openModal('pdfToPpt')" hidden
      style="background-color: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; width: 240px; margin: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; cursor: pointer;">
      <div style="color: #9b59b6; font-size: 20px; margin-bottom: 8px;">📽️</div>
      <div style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">PDF To PPT</div>
@@ -50,21 +57,21 @@
     </div>
    </a> -->
 
-   <div (click)="openModal('pdfToImg')" 
+   <div (click)="openModal('pdfToImg')" hidden
      style="background-color: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; width: 240px; margin: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; cursor: pointer;">
      <div style="color: #9b59b6; font-size: 20px; margin-bottom: 8px;">📽️</div>
      <div style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">PDF To JPG</div>
      <div style="font-size: 13px; color: #666;">Convert PDF to JPG </div>
   </div>
 
-  <div (click)="openModal('pdfToExcel')" 
+  <div (click)="openModal('pdfToExcel')" hidden
      style="background-color: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; width: 240px; margin: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; cursor: pointer;">
      <div style="color: #9b59b6; font-size: 20px; margin-bottom: 8px;">📽️</div>
      <div style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">PDF To Excel</div>
      <div style="font-size: 13px; color: #666;">Convert PDF to Excel </div>
   </div>
 
-  <div (click)="openModal('pdfToText')"
+  <div (click)="openModal('pdfToText')" hidden
      style="background-color: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; width: 240px; margin: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; cursor: pointer;">
      <div style="color: #e67e22; font-size: 20px; margin-bottom: 8px;">📝</div>
      <div style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">PDF To Text</div>
@@ -88,10 +95,20 @@
   </div>
 </div>
 
+<div class="tab-bar">
+   <div  (click)="openModal('videoCompression')"
+     style="background-color: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 16px; width: 240px; margin: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); font-family: Arial, sans-serif; cursor: pointer;">
+     <div style="color: #2ecc71; font-size: 20px; margin-bottom: 8px;">📽️</div>
+     <div style="font-size: 16px; font-weight: bold; margin-bottom: 6px;">Compress video</div>
+     <div style="font-size: 13px; color: #666;">Compress any video </div>
+   </div>
+
+</div>
+
 
 <div class="modal-overlay" *ngIf="modalType">
   <div class="modal-content">
-    <button class="close-btn" style="color: #0f0f0f;" (click)="closeModal()">X</button>
+    <button class="close-btn" type="button" style="color: #0f0f0f;" (click)="closeModal()">X</button>
 
     <ng-container *ngIf="modalType === 'imgtopdf'">
       <h2>Image to PDF Converter</h2>
@@ -186,12 +203,16 @@
          <h6>Select File</h6>
          <input type="file" (change)="onFileSelected($event)" />
          <br />
+         <div *ngIf="isPasswordProtected" class="password-section">
+           <label>Enter PDF Password:</label>
+           <input type="password" [(ngModel)]="password" class="form-control" />
+         </div>
          <button (click)="uploadForCompression()" [disabled]="isLoading">
             {{ isLoading ? 'Uploading...' : 'Compress File' }}
         </button>
         <div *ngIf="uploadResponse && uploadResponse.code === 200" class="success-msg">
           <p>Compressed File Name: {{ compressedDocName }}</p>
-          <a [href]="downloadUrl" target="_blank" class="download-link">Download Compressed File</a>
+          <a [href]="downloadUrl" class="download-link">Download Compressed File</a>
         </div>
         <div *ngIf="uploadResponse && uploadResponse.code !== 200" class="error-msg">
          <p>Error: {{ uploadResponse.message }}</p>
@@ -216,6 +237,26 @@
       <button [disabled]="selectedFilesForMerge.length < 2" (click)="mergePDFs()">Merge PDFs</button>
       <div [ngClass]="statusClass">{{ statusMsg }}</div>
     </ng-container>
+
+
+    <ng-container *ngIf="modalType === 'videoCompression'">
+  <h2>Video Compression Tool</h2>
+  <h6>Select Video File</h6>
+  <input type="file" (change)="onVideoSelected($event)" accept="video/*" />
+  <br>
+  <button (click)="compressVideo()">Upload & Compress</button>
+
+  <div *ngIf="videoResponse">
+    <p>Status: {{ videoResponse.message }}</p>
+    <button *ngIf="videoResponse.obj?.docName" (click)="downloadCompressedVideo(videoResponse.obj.docName)">
+      Download Compressed Video
+    </button>
+  </div>
+    </ng-container>
+
+
+
+
   </div>
 </div>
 </main>

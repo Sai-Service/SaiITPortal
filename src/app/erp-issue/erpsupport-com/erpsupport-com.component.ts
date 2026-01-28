@@ -359,18 +359,13 @@ export class ErpsupportComComponent {
 }
   else {
     if (res.code === 400) {
-      alert(res.message);
-      
+      alert(res.message);      
     }
   }
     });
-
-
   }
 
-
   issueNoFind(issueNo:any):void{
-    
     this.service.IssueNoFindFN(issueNo)
     .subscribe(
       data=> {
@@ -393,7 +388,6 @@ export class ErpsupportComComponent {
             this.isIssueClosed = true;
             this.disableFormControls();
           }
-          // else { }
         
         })
         
@@ -410,17 +404,14 @@ export class ErpsupportComComponent {
 
   }
 
-
   issueupdateButton(){
-    // debugger;
     const formValue = this.transData(this.erpsupportcomForm.getRawValue());
     this.validation();
     if (this.checkValidation === true) {  
     var issueNo = this.erpsupportcomForm.get('issueNo')?.value;
     this.erpsupportcomForm.patchValue({lastUpdatedBy:'IT'});
     console.log(formValue);
-    let formData = new FormData();
-    // formData.append('file', this.fileInput.nativeElement.files[0]); 
+    let formData = new FormData(); 
     if (this.fileInput?.nativeElement?.files[0]) {
       formData.append('file', this.fileInput.nativeElement.files[0]); 
     } else {
@@ -442,14 +433,16 @@ export class ErpsupportComComponent {
   }
 
 
- refreshForm() {
+  refreshForm() {
     location.reload();
+  }
+
+  refreshForm1() {
+    this.erpsupportcomForm.get('issueNo')?.reset();
   }
 
 
   viewDocument(){}
-
-
 //   openDocument(trlineId:any,filePath:any){
 //     const fileName = 'download.pdf';
 //     this.service.openDocumentFn(trlineId, filePath)

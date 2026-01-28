@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sai Service</title>
+    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+        <form [formGroup]="itTeamForm" (ngSubmit)="itTeamFrm(itTeamForm)">
+    <header class="header">
+        <div class="header" style="background: linear-gradient(to right, #6a11cb, #2575fc); color: white; padding: 7px; position: relative; display: flex; align-items: center; justify-content: center;">
+            <img src="assets/images/Sai Logo.jpg" alt="Sai Service" style="height: 50px; margin-right: 15px;">
+            <marquee style="font-size: 22px; font-weight: bold;">WELCOME TO SAI SERVICE</marquee>
+            <div style="width: 150px;"><a href="http://saiitportal.com/#/login/login"><b style="color: rgb(248, 247, 250);font-family: Arial, Helvetica, sans-serif;margin-left: 30px;">LOGOUT</b></a></div>
+        </div>   
+    </header>
+    <!-- <b style="float: right; margin-top: 15px;margin-right: 10px;background-color:#7AC6D2;padding: 5px 5px 5px 5px ;">Login Name -  {{ username }}</b> -->
+    <br>
+     <div class="main-container">
+        <h3 style="text-align: center;font-weight: 800;">IT Issue Registration Form</h3>
+        <main>
+            <div class="upload-section">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Issue No:</label>
+                        <input type="text" formControlName="issueNo" readonly>
+                    </div>
+                     <div class="form-group">
+                        <label>Department:</label>
+                        <select id="uploadType"  formControlName="department" *ngIf="departmentList?.length">
+                              <option *ngFor="let sc of departmentList" [value]="sc.cmnDesc">
+                                {{ sc.cmnDesc}}
+                              </option>
+                              </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="">Division:</label>
+                        <input type="text" formControlName="division" >
+                    </div>
+                   
+                </div>
+                  <div class="form-row" style="margin-top: 5px;">
+ <div class="form-group">
+                        <label>Ticket No:</label>
+                        <input type="text" formControlName="ticketNo" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Name:</label>
+                        <input type="text" formControlName="name" readonly>
+                    </div>
+                      <div class="form-group">
+                        <label for="">Task Assign By:</label>
+                        <input type="text" formControlName="taskGivenBy"  >
+                    </div>
+                  </div>
+                <div class="form-row" style="margin-top: 5px;">
+                    <div class="form-group">
+                        <label for="">Module:</label>
+                        <select   formControlName="module" *ngIf="moduleList?.length">
+                              <option *ngFor="let sc of moduleList" [value]="sc.cmnDesc">
+                                {{ sc.cmnDesc}}
+                              </option>
+                              </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="">Development Type:</label>
+                         <select   formControlName="developmentType" *ngIf="developmentList?.length">
+                              <option *ngFor="let sc of developmentList" [value]="sc.cmnDesc">
+                                {{ sc.cmnDesc}}
+                              </option>
+                              </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="">Form/Report Name:</label>
+                          <input type="text" formControlName="formOrReportName" >
+                    </div>
+                   
+                    
+                </div>
+                 <div class="form-row" style="margin-top: 5px;" >
+                        <div class="form-group" >
+                        <label>Form/Report Parameter:</label>
+                        <input type="text" formControlName="parameter"  >
+                    </div>
+                    <div class="form-group">
+                        <label for="">Issue Description:</label>
+                        <input type="text" formControlName="workDescription" >
+                    </div>
+                 </div>
+                 <div class="form-row" style="margin-top: 5px;">
+                    <div class="form-group">
+                        <label for="">Server Envoirment:</label>
+                         <select   formControlName="serverEnviorment" *ngIf="serverEnviormentList?.length">
+                              <option *ngFor="let sc of serverEnviormentList" [value]="sc.cmnDesc">
+                                {{ sc.cmnDesc}}
+                              </option>
+                              </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="">Current Status:</label>
+                         <select   formControlName="currentStatus" *ngIf="currentStatusList?.length">
+                              <option *ngFor="let sc of currentStatusList" [value]="sc.cmnDesc">
+                                {{ sc.cmnDesc}}
+                              </option>
+                              </select>
+                    </div>
+                   
+                 </div>
+             <div class="form-row" style="margin-top: 5px;">
+                  <div class="form-group">
+                        <label for="">Testing Done By:</label>
+                        <input type="text" formControlName="testingDoneBy" >
+                    </div>
+                     <div class="form-group">
+                        <label for="">Testing Date:</label>
+                        <input type="date" formControlName="testingDate" >
+                    </div>
+             </div>
+              <div class="form-row" style="margin-top: 5px;">
+                  <div class="form-group">
+                        <label for="">Task Start Date:</label>
+                        <input type="date" formControlName="startDate" >
+                    </div>
+                     <div class="form-group">
+                        <label for="">Task End Date</label>
+                        <input type="date" formControlName="endDate" >
+                    </div>
+             </div>
+                 
+                <div class="form-row">
+                    <div class="form-group"><button type="submit" style="margin-top: 20px;padding: 5px 5px 5px 5px;background: linear-gradient(to right, #8b48d3, #2575fc);color: white;" (click)="createIssue()">Create New</button></div>
+                    <div class="form-group"><button type="submit" style="margin-top: 20px;padding: 5px 5px 5px 5px;background: linear-gradient(to right, #8b48d3, #2575fc);color: white;">Update</button></div>
+                    <div class="form-group"><button type="submit" style="margin-top: 20px;padding: 5px 5px 5px 5px;background: linear-gradient(to right, #8b48d3, #2575fc);color: white;">Reset</button></div>
+                </div>
+            </div>
+            <div class="upload-section">
+                <h5>Search Section</h5>
+                <div class="form-row" style="margin-top: 10px;">
+                <div class="form-group">
+                    <label>Issue No:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group">
+                    <label>From Date:</label>
+                    <input type="date">
+                </div>
+                <div class="form-group">
+                    <label>To date:</label>
+                    <input type="date">
+                </div>
+                <div class="form-group">
+                    <label>Division:</label>
+                    <input type="text">
+                </div>
+                <div class="form-group">
+                    <button  type="submit" style="margin-top: 30px;padding: 5px 5px 5px 5px;background: linear-gradient(to right, #8b48d3, #2575fc);color: white;">Search</button>
+                </div>
+            </div>
+            </div>
+        </main>
+     </div>
+</form>
+    </body>
+</html>
+

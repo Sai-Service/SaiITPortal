@@ -1,5 +1,5 @@
 import { HttpClient, HttpEventType } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone } from '@angular/core';
 
 @Component({
   selector: 'app-imgtopdf',
@@ -7,21 +7,20 @@ import { Component } from '@angular/core';
   styleUrl: './imgtopdf.component.css'
 })
 export class ImgtopdfComponent {
-//  selectedFile: File | null = null;
-//   uploadResponse: any;
-//   isLoading = false;
-//   downloadUrl: string = '';
-//   createdBy: string = 'SAGAR'; 
+// selectedFile: File | null = null;
+//   createdBy: string = '';
+//   uploadProgress = 0;
+//   compressedFileName: string = '';
 
 //   constructor(private http: HttpClient) {}
 
-//   onFileSelected1(event: any) {
+//   onFileSelected(event: any): void {
 //     this.selectedFile = event.target.files[0];
 //   }
 
-//   imgtopdf() {
-//     if (!this.selectedFile) {
-//       alert('Please select an image file first!');
+//   onUpload(): void {
+//     if (!this.selectedFile || !this.createdBy) {
+//       alert("Please select a file and enter 'Created By'");
 //       return;
 //     }
 
@@ -29,130 +28,61 @@ export class ImgtopdfComponent {
 //     formData.append('file', this.selectedFile);
 //     formData.append('createdBy', this.createdBy);
 
-//     this.isLoading = true;
-
-//     this.http.post<any>('http://localhost:8080/DocCompress/img-to-pdf', formData).subscribe({
-//   next: (response) => {
-//   console.log('Response:', response);
-//   this.uploadResponse = { status: response.code, message: response.message }; // Normalize
-//   if (response.code === 200 && response.obj?.docId) {
-//     this.downloadUrl = `http://localhost:8080/DocCompress/download/${response.obj.docId}`;
-//   }
-//   this.isLoading = false;
-// },
-
-//   error: (err) => {
-//     alert('Error uploading file: ' + err.message);
-//     this.isLoading = false;
-//   }
-// });
-
+//     this.http.post<any>('http://localhost:8080/DocCompress/compressvideo', formData, {
+//       reportProgress: true,
+//       observe: 'events'
+//     }).subscribe(event => {
+//       if (event.type === HttpEventType.UploadProgress && event.total) {
+//         this.uploadProgress = Math.round(100 * event.loaded / event.total);
+//       } else if (event.type === HttpEventType.Response) {
+//         const body = event.body;
+//         this.compressedFileName = body?.data?.docName;
+//         alert("Video compressed successfully!");
+//       }
+//     }, error => {
+//       console.error("Upload failed", error);
+//       alert("Video compression failed");
+//     });
 //   }
 
-// selectedFile!: File;
-selectedFile: File | null = null;
-  uploadResponse: any;
-  uploadProgress: number = 0;
-  isLoading = false;
-  downloadUrl: string = '';
-  createdBy: string = 'SAGAR'; 
+//   downloadVideo(): void {
+//     if (!this.compressedFileName) {
+//       alert("No file to download");
+//       return;
+//     }
 
-  selectedTab: string = 'imgtopdf';
-  modalType: string | null = null;
+//     const url = `http://localhost:8080/DocCompress/downloadvideo?filename=${this.compressedFileName}`;
+//     this.http.get(url, { responseType: 'blob' }).subscribe(blob => {
+//       const a = document.createElement('a');
+//       const objectUrl = URL.createObjectURL(blob);
+//       a.href = objectUrl;
+//       a.download = this.compressedFileName;
+//       a.click();
+//       URL.revokeObjectURL(objectUrl);
+//     }, error => {
+//       console.error("Download failed", error);
+//       alert("Download failed");
+//     });
+//   }
 
-  constructor(private http: HttpClient) {}
+ selectedFile: File | null = null;
+  createdBy: string = '';
+  uploadProgress = 0;
+  compressedFileName: string = '';
 
-  onFileSelected(event: any) {
+  constructor(
+    private http: HttpClient,
+    private zone: NgZone,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  onFileSelected(event: any): void {
     this.selectedFile = event.target.files[0];
   }
 
-  Pdftoimg() {
-    if (!this.selectedFile) {
-      alert('Please select a file first!');
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('file', this.selectedFile);
-    formData.append('type', 'jpg');
-    formData.append('createdBy', 'SAGAR');
-
-    this.http.post('http://localhost:8080/DocCompress/convert', formData, {
-      reportProgress: true,
-      observe: 'events'
-    }).subscribe(event => {
-      if (event.type === HttpEventType.UploadProgress && event.total) {
-        // this.uploadProgress = Math.round((event.loaded / event.total) * 100);
-      } else if (event.type === HttpEventType.Response) {
-        this.uploadResponse = event.body;
-        alert('File converted successfully!');
-      }
-    }, error => {
-      alert('Upload failed: ' + error.message);
-    });
-  }
-
- pdfToWord() {
-  if (!this.selectedFile) {
-    alert('Please select a file first!');
-    return;
-  }
-  const formData = new FormData();
-  formData.append('file', this.selectedFile);
-
-  const uploadUrl = 'http://localhost:8080/DocCompress/convert?type=word&createdBy=SAGAR';
-
-  this.http.post(uploadUrl, formData, {
-    reportProgress: true,
-    observe: 'events'
-  }).subscribe(event => {
-    if (event.type === HttpEventType.UploadProgress && event.total) {
-      // this.uploadProgress = Math.round((event.loaded / event.total) * 100);
-    } else if (event.type === HttpEventType.Response) {
-      this.uploadResponse = event.body;
-      alert('File converted successfully!');
-    }
-  }, error => {
-    alert('Upload failed: ' + error.message);
-  });
-}
-
-
-   pdfToPpt() {
-    if (!this.selectedFile) {
-      alert('Please select a file first!');
-      return;
-    }
-    const formData = new FormData();
-    formData.append('file', this.selectedFile);
-    formData.append('type', 'ppt');
-    formData.append('createdBy', 'SAGAR');
-
-    this.http.post('http://localhost:8080/DocCompress/convert', formData, {
-      reportProgress: true,
-      observe: 'events'
-    }).subscribe(event => {
-      if (event.type === HttpEventType.Response) {
-        this.uploadResponse = event.body;
-        alert('File converted successfully!');
-      }
-    }, error => {
-      alert('Upload failed: ' + error.message);
-    });
-  }
-
-  downloadConvertedFile(docId: number) {
-  const url = `http://localhost:8080/DocCompress/download/${docId}`;
-  window.open(url, '_blank');
-}
-
-onFileSelected1(event: any) {
-    this.selectedFile = event.target.files[0];
-  }
-
-  imgtopdf() {
-    if (!this.selectedFile) {
-      alert('Please select an image file first!');
+  onUpload(): void {
+    if (!this.selectedFile || !this.createdBy) {
+      alert("Please select a file and enter 'Created By'");
       return;
     }
 
@@ -160,61 +90,52 @@ onFileSelected1(event: any) {
     formData.append('file', this.selectedFile);
     formData.append('createdBy', this.createdBy);
 
-    this.isLoading = true;
+    this.http.post<any>('http://localhost:8080/DocCompress/compressvideo', formData, {
+      reportProgress: true,
+      observe: 'events'
+    }).subscribe(event => {
+      if (event.type === HttpEventType.UploadProgress && event.total) {
+        this.uploadProgress = Math.round(100 * event.loaded / event.total);
+      } else if (event.type === HttpEventType.Response) {
+        const body = event.body;
+        console.log("Response body:", body); // ✅ Debug output
 
-    this.http.post<any>('http://localhost:8080/DocCompress/img-to-pdf', formData).subscribe({
-  next: (response) => {
-  console.log('Response:', response);
-  this.uploadResponse = { status: response.code, message: response.message }; // Normalize
-  if (response.code === 200 && response.obj?.docId) {
-    this.downloadUrl = `http://localhost:8080/DocCompress/download/${response.obj.docId}`;
+        // Run in Angular zone to trigger view update
+        this.zone.run(() => {
+          this.compressedFileName = body?.data?.docName;
+        });
+
+        // Optional: Force view update if needed
+        this.cdr.detectChanges();
+
+        alert("Video compressed successfully!");
+      }
+    }, error => {
+      console.error("Upload failed", error);
+      alert("Video compression failed");
+    });
   }
-  this.isLoading = false;
-},
 
-  error: (err) => {
-    alert('Error uploading file: ' + err.message);
-    this.isLoading = false;
-  }
-});
-
-  }
-
-pdfToExcel() {
-  if (!this.selectedFile) {
-    alert('Please select a PDF file first!');
-    return;
-  }
-
-  const formData = new FormData();
-  formData.append('file', this.selectedFile);
-
-  const uploadUrl = 'http://localhost:8080/DocCompress/convert?type=excel&createdBy=SAGAR';
-
-  this.http.post(uploadUrl, formData, {
-    reportProgress: true,
-    observe: 'events'
-  }).subscribe(event => {
-    if (event.type === HttpEventType.Response) {
-      this.uploadResponse = event.body;
-      alert('File converted to Excel successfully!');
+  downloadVideo(): void {
+    if (!this.compressedFileName) {
+      alert("No file to download");
+      return;
     }
-  }, error => {
-    alert('Upload failed: ' + error.message);
-  });
+
+    const url = `http://localhost:8080/DocCompress/downloadvideo?filename=${this.compressedFileName}`;
+    this.http.get(url, { responseType: 'blob' }).subscribe(blob => {
+      const a = document.createElement('a');
+      const objectUrl = URL.createObjectURL(blob);
+      a.href = objectUrl;
+      a.download = this.compressedFileName;
+      a.click();
+      URL.revokeObjectURL(objectUrl);
+    }, error => {
+      console.error("Download failed", error);
+      alert("Download failed");
+    });
+  }
 }
 
-openModal(type: string) {
-  this.modalType = type;
-  this.uploadResponse = null;
-  this.selectedFile = null;
-}
-
-closeModal() {
-  this.modalType = null;
-  this.uploadResponse = null;
-  this.selectedFile = null;
-}
 
 
-}
